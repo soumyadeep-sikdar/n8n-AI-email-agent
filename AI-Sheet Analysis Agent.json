@@ -1,0 +1,205 @@
+{
+  "name": "AI-Sheet Analysis Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nI am your Business Data Analyst. How can I assist you today?",
+        "options": {
+          "inputPlaceholder": "Type your question..",
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "795ff585-6abe-4e07-a627-a625c023509b",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -288,
+        -96
+      ],
+      "webhookId": "beda0fa4-25ad-4bb3-ae69-784ba77c2e91"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ace015f8-a6dc-4b78-a7e2-9b16bae535f0",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -64,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "c403129e-0193-4ddc-8e16-3bbd9bb0593d",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -160,
+        112
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('When chat message received').item.json.sessionId || 'default' }}",
+        "contextWindowLength": 15
+      },
+      "id": "6ac8f28e-5890-4477-a1ac-d337d7e2547e",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        16,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1-V8Xye2F3cnyQstdvccXpYHh2JrRizz4qPxTRSvzZ2w",
+          "mode": "list",
+          "cachedResultName": "Your_Sheet",
+          "cachedResultUrl": "Your_Sheet_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 918371623,
+          "mode": "list",
+          "cachedResultName": "Your_Sheet",
+          "cachedResultUrl": "Your_Sheet_ID"
+        },
+        "options": {}
+      },
+      "id": "cc212786-f78d-4216-a79c-57a0bca4be70",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        112
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AGMii25JRVwLr4RD",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "example@email.com",
+        "subject": "Analysis Report",
+        "message": "Hi receive this analysis report",
+        "options": {}
+      },
+      "id": "51869a2e-123e-495b-bec0-7f726e10ef4a",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        320,
+        -96
+      ],
+      "webhookId": "06f66574-bec8-48ea-9179-402505489dbd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Npofpp7yji5rBwCe",
+          "name": "Email Account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "31d9fdfe-385c-4a1c-8426-6ea191cd2de6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3f7e7e96b091e3ec78c53c38554e60e5f12feeed72d2c80b5a682178b2dcc706"
+  },
+  "nodeGroups": [],
+  "id": "ep6aqe2pSroCKV0A",
+  "tags": []
+}
